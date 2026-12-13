@@ -179,7 +179,7 @@
   }
 
   async function loadAll(){
-    if(!supa)return;
+    if(!supa || !tvAuthorized)return;
     try{
       await settings();
       if(historyMode && ['armazenistas','empilhadores'].includes(historyCategory) && historyDate){
@@ -203,8 +203,49 @@
     }
   }
 
-  rebuildSlides();
-  if(configured){
+  let tvAuthorized=false;
+  let tvStarted=false;
+  const app=$('tvApp');
+  app.style.display='none';
+  const gate=document.createElement('section');
+  gate.style.cssText='min-height:100vh;display:grid;place-items:center;padding:24px;background:#101c2b;color:#fff;font-family:Inter,sans-serif';
+  gate.innerHTML='<form style="width:min(100%,420px);padding:28px;border:1px solid #40536b;border-radius:20px;background:#172638;display:grid;gap:16px"><h1 style="margin:0;font-size:24px">Painel de produção</h1><p>Entre com uma conta autorizada para visualizar os dados internos.</p><label>E-mail<input type="email" name="email" autocomplete="username" required style="display:block;width:100%;padding:12px;margin-top:6px;border-radius:8px;border:1px solid #607089"></label><label>Senha<input type="password" name="password" autocomplete="current-password" required style="display:block;width:100%;padding:12px;margin-top:6px;border-radius:8px;border:1px solid #607089"></label><button type="submit" style="padding:13px;background:#2475d4;color:white;border:0;border-radius:8px;font-weight:700;cursor:pointer">Entrar</button><p role="status" aria-live="polite" style="margin:0"></p></form>';
+  document.body.appendChild(gate);
+  const form=gate.querySelector('form'),status=gate.querySelector('[role="status"]');
+  let checking=false;
+  async function checkTvAccess(){
+    if(checking||!configured)return false;
+    checking=true;
+    try{
+      const {data:{user},error}=await supa.auth.getUser();
+      if(error||!user){if(tvAuthorized){app.style.display='none';window.location.reload();}return false;}
+      const [admin,viewer]=await Promise.all([
+        supa.from('production_admins').select('user_id').eq('user_id',user.id).eq('active',true).maybeSingle(),
+        supa.from('production_viewers').select('user_id').eq('user_id',user.id).eq('active',true).maybeSingle()
+      ]);
+      const allowed=Boolean((!admin.error&&admin.data)||(!viewer.error&&viewer.data));
+      if(!allowed){if(tvAuthorized){app.style.display='none';window.location.reload();}else status.textContent='Esta conta não possui acesso ao painel.';return false;}
+      tvAuthorized=true;gate.style.display='none';app.style.display='';
+      if(!tvStarted){tvStarted=true;startTv();}
+      return true;
+    }catch{if(tvAuthorized){app.style.display='none';window.location.reload();}else status.textContent='Não foi possível verificar o acesso.';return false;}
+    finally{checking=false;}
+  }
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(!configured){status.textContent='Falha na configuração do painel.';return;}
+    const button=form.querySelector('button');button.disabled=true;
+    status.textContent='Verificando acesso...';
+    try{
+      const {error}=await supa.auth.signInWithPassword({email:form.elements.email.value.trim(),password:form.elements.password.value});
+      form.elements.password.value='';
+      if(error){status.textContent='Não foi possível entrar. Confira seus dados e tente novamente.';return;}
+      await checkTvAccess();
+    }catch{status.textContent='Não foi possível verificar o acesso.';}
+    finally{button.disabled=false;}
+  });
+  function startTv(){
+    rebuildSlides();
     loadAll();
     if(!historyMode){
       supa.channel('tv-live')
@@ -215,7 +256,12 @@
         .subscribe();
       setInterval(loadAll,Number(cfg.REFRESH_SECONDS||5)*1000)
     }
-  }else{setConnection(false);$('noticeTitle').textContent='Falha na conexão';$('noticeMessage').textContent='Não foi possível iniciar a conexão com o banco. Atualize a página ou verifique a internet.'}
+  }
+  if(configured){
+    checkTvAccess();
+    supa.auth.onAuthStateChange(()=>window.setTimeout(checkTvAccess,0));
+    window.setInterval(checkTvAccess,30000);
+  }else{status.textContent='Falha na configuração do painel.';}
 
   setInterval(()=>{
     if(historyMode) return;
