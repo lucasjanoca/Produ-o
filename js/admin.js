@@ -186,7 +186,7 @@
      await loadNotices();
    })
  }
- $('newNoticeBtn').onclick=()=>{editingNoticeId=null;$('noticeTypeInput').value='AVISO';$('noticeTitleInput').value='';$('noticeMessageInput').value='';$('noticeAuthorInput').value='CD T3';$('noticePriorityInput').value=10;$('noticeActiveInput').checked=true};
+ $('newNoticeBtn').onclick=()=>{editingNoticeId=null;$('noticeTypeInput').value='AVISO';$('noticeTitleInput').value='';$('noticeMessageInput').value='';$('noticeAuthorInput').value='Equipe';$('noticePriorityInput').value=10;$('noticeActiveInput').checked=true};
  $('saveNoticeBtn').onclick=async()=>{try{$('noticeStatus').textContent='Salvando...';const{data:{user}}=await supa.auth.getUser();const file=$('noticeImageInput').files[0];const image=file?await uploadImage(file,'notices'):undefined;const payload={notice_type:$('noticeTypeInput').value,title:$('noticeTitleInput').value.trim(),message:$('noticeMessageInput').value.trim(),author:$('noticeAuthorInput').value.trim(),priority:Number($('noticePriorityInput').value)||10,active:$('noticeActiveInput').checked,updated_by:user?.id||null,updated_at:new Date().toISOString()};if(image)payload.image_url=image;if(editingNoticeId)payload.id=editingNoticeId;const{error}=await supa.from('notices').upsert(payload);if(error)throw error;$('noticeStatus').textContent='Salvo ✓';editingNoticeId=null;loadNotices()}catch(e){$('noticeStatus').textContent='Erro: '+e.message}};
 
  async function loadProduction(category,dateOverride){

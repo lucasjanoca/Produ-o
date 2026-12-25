@@ -769,3 +769,6 @@
   .history-preview-head{align-items:stretch;flex-direction:column}
   .history-tv-frame-shell{aspect-ratio:16/10}
 }
+
+/* marca InfoTech: nome maior que o anterior, então vira etiqueta */
+.brand-circle{width:auto!important;padding:0 14px;border-radius:999px!important;white-space:nowrap}

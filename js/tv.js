@@ -56,7 +56,7 @@
     $('noticeType').textContent=n.notice_type||'AVISO';
     $('noticeTitle').textContent=n.title||'Avisos';
     $('noticeMessage').textContent=n.message||'';
-    $('noticeAuthor').textContent=n.author||'CD T3';
+    $('noticeAuthor').textContent=n.author||'Equipe';
     $('noticeUpdated').textContent='Atualizado '+fmtTime(n.updated_at);
     if(n.image_url){$('noticeImage').src=n.image_url;$('noticeImage').classList.remove('hidden');$('noticeMediaWrap').classList.remove('hidden')}else{$('noticeMediaWrap').classList.add('hidden')}
   }
@@ -151,7 +151,7 @@
     const host=$('extraSlidesHost');host.innerHTML='';
     (data||[]).forEach((p,i)=>{
       const sec=document.createElement('section');sec.className='tv-slide extra-slide';sec.dataset.kind='extra';sec.dataset.key=`extra-${p.id}`;
-      sec.innerHTML=`<header class="slide-top ${p.theme==='blue'?'blue-header':p.theme==='orange'?'orange-header':p.theme==='dark'?'dark-header':'green-header'}"><div><span class="eyebrow dark">PÁGINA ESPECIAL</span><h1>${esc(p.title)}</h1></div></header><div class="extra-stage ${p.theme||'green'}">${p.image_url?`<div class="extra-image" style="background-image:url('${p.image_url.replace(/'/g,"%27")}')"></div>`:''}<div class="extra-copy"><span>${esc(p.subtitle||'')}</span><h2>${esc(p.title)}</h2><p>${esc(p.message||'')}</p></div></div><footer class="slide-footer"><div class="brand-circle">selene</div><span>Página especial</span><div class="slide-progress"><i class="progress-bar"></i></div><span class="slide-counter"></span></footer>`;
+      sec.innerHTML=`<header class="slide-top ${p.theme==='blue'?'blue-header':p.theme==='orange'?'orange-header':p.theme==='dark'?'dark-header':'green-header'}"><div><span class="eyebrow dark">PÁGINA ESPECIAL</span><h1>${esc(p.title)}</h1></div></header><div class="extra-stage ${p.theme||'green'}">${p.image_url?`<div class="extra-image" style="background-image:url('${p.image_url.replace(/'/g,"%27")}')"></div>`:''}<div class="extra-copy"><span>${esc(p.subtitle||'')}</span><h2>${esc(p.title)}</h2><p>${esc(p.message||'')}</p></div></div><footer class="slide-footer"><div class="brand-circle">InfoTech</div><span>Página especial</span><div class="slide-progress"><i class="progress-bar"></i></div><span class="slide-counter"></span></footer>`;
       host.appendChild(sec)
     });
     rebuildSlides()
